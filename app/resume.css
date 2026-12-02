@@ -1,0 +1,1122 @@
+/* Resume builder, resume document templates, CV choice on the apply form, and PDF printing. */
+
+.save-state {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.save-saved {
+  color: var(--success);
+}
+
+.save-error {
+  color: var(--danger);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  background: #fff;
+}
+
+.segmented button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.segmented button.selected {
+  background: var(--navy);
+  color: #fff;
+}
+
+.view-toggle {
+  display: none;
+  align-self: flex-start;
+}
+
+.resume-builder {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.resume-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Grid columns default to "never narrower than the content"; the sideways-scrolling
+   rows of steps and templates must not stretch the layout. */
+.resume-sidebar,
+.resume-preview-wrap {
+  min-width: 0;
+}
+
+/* ---------- Builder sidebar ---------- */
+
+.resume-sidebar {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.resume-back {
+  margin: 0;
+}
+
+.resume-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resume-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.resume-nav-item:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.resume-nav-item.active {
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+.resume-nav-dot {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.resume-nav-item.active .resume-nav-dot {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+.resume-nav-item.done .resume-nav-dot {
+  border-color: var(--success);
+  background: var(--success);
+  color: #fff;
+}
+
+.resume-nav-dot .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+
+.resume-nav-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+/* ---------- The active section ---------- */
+
+.resume-section h2 {
+  margin: 2px 0 18px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.resume-section h2:focus {
+  outline: none;
+}
+
+.resume-step {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.resume-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.resume-step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.section-tip {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Repeatable entries ---------- */
+
+.entry-card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 46px 16px 16px;
+  background: var(--paper);
+}
+
+.entry-card .form-grid {
+  gap: 14px 16px;
+}
+
+.form-grid.three {
+  grid-template-columns: 1.4fr 1fr 0.6fr;
+}
+
+.entry-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.icon-text-button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.icon-text-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.icon-text-button.danger {
+  color: var(--danger);
+}
+
+.icon-text-button .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.add-entry {
+  align-self: flex-start;
+}
+
+.add-entry .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Skills ---------- */
+
+.skills-input {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 5px 6px 5px 12px;
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.skill-chips button {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.skill-chips button:hover {
+  background: #fff;
+  color: var(--danger);
+}
+
+.skill-chips .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.resume-apply-note {
+  margin: 4px 0 0;
+}
+
+/* ---------- Live preview: an A4-shaped sheet that scales with its column ---------- */
+
+.resume-preview-wrap {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border-radius: 8px;
+  padding: 18px;
+  background: #e9edf2;
+}
+
+.resume-preview-sheet,
+.resume-viewer {
+  container-type: inline-size;
+}
+
+.resume-preview-sheet .resume-doc {
+  min-height: calc(100cqw * 1.414);
+  box-shadow: 0 6px 24px rgba(29, 53, 87, 0.12);
+}
+
+.resume-viewer {
+  max-height: 640px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  background: #e9edf2;
+}
+
+/* ---------- The resume document ---------- */
+
+.resume-doc {
+  /* 12pt on an A4 page (595pt wide), scaled to the container so the preview matches the PDF. */
+  font-size: calc(100cqw * 12 / 595);
+  padding: 6.5% 7%;
+  background: #fff;
+  color: #1f2328;
+  font-family: "Times New Roman", Times, serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.resume-doc h1,
+.resume-doc h2,
+.resume-doc h3,
+.resume-doc p,
+.resume-doc ul {
+  margin: 0;
+}
+
+.resume-head {
+  margin-bottom: 1.4em;
+}
+
+.resume-doc h1 {
+  font-size: 2em;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.resume-doc .resume-headline {
+  margin-top: 0.3em;
+  font-size: 1.1em;
+  color: #444c56;
+}
+
+.resume-doc .resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.9em;
+  margin-top: 0.6em;
+  font-size: 1em;
+  color: #444c56;
+}
+
+.resume-doc section {
+  margin-top: 1.25em;
+}
+
+.resume-doc h2 {
+  margin-bottom: 0.6em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid #c9d1d9;
+  font-size: 1em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.resume-entry + .resume-entry {
+  margin-top: 0.9em;
+}
+
+.resume-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+
+.resume-doc h3 {
+  font-size: 1em;
+  font-weight: 800;
+}
+
+.resume-doc h3 span {
+  font-weight: 400;
+}
+
+.resume-dates {
+  flex: none;
+  color: #57606a;
+  font-size: 1em;
+  white-space: nowrap;
+}
+
+.resume-meta {
+  color: #57606a;
+  font-size: 1em;
+}
+
+.resume-doc ul {
+  margin-top: 0.35em;
+  padding-left: 1.2em;
+}
+
+.resume-doc li + li {
+  margin-top: 0.15em;
+}
+
+.resume-pre {
+  white-space: pre-line;
+}
+
+.resume-skills {
+  line-height: 1.5;
+}
+
+.resume-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2em;
+}
+
+.resume-doc .resume-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resume-references {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9em 2em;
+}
+
+.resume-references div {
+  display: flex;
+  flex-direction: column;
+}
+
+.resume-references span {
+  color: #57606a;
+  font-size: 1em;
+}
+
+/* ======================================================================
+   Templates. All keep Times New Roman, 12pt and 1.5 line spacing from
+   .resume-doc; they change layout, colour and heading style only.
+   ====================================================================== */
+
+/* 1. Classic: centred header, rules under headings. */
+.resume-classic .resume-head {
+  text-align: center;
+}
+
+.resume-classic .resume-contact {
+  justify-content: center;
+}
+
+/* 2. Modern: navy name and headings with orange accents. */
+.resume-modern .resume-head {
+  padding-bottom: 1em;
+  border-bottom: 0.3em solid var(--accent);
+}
+
+.resume-modern h1,
+.resume-modern h2 {
+  color: var(--navy);
+}
+
+.resume-modern h2 {
+  padding: 0 0 0 0.6em;
+  border-bottom: 0;
+  border-left: 0.25em solid var(--accent);
+}
+
+/* 3. Executive: capitals, double rule, centred headings. */
+.resume-executive .resume-head {
+  padding-bottom: 0.8em;
+  border-bottom: 3px double #1f2328;
+  text-align: center;
+}
+
+.resume-executive .resume-contact {
+  justify-content: center;
+}
+
+.resume-executive h1 {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resume-executive h2 {
+  border-bottom: 0;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+/* 4. Minimal: no rules, plain headings, lots of air. */
+.resume-minimal h2 {
+  border-bottom: 0;
+  padding-bottom: 0;
+  font-size: 1.15em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.resume-minimal .resume-sec {
+  margin-top: 1.6em;
+}
+
+/* 5. Navy Banner: full-width navy header. */
+.resume-banner .resume-head {
+  /* Bleed to the page edges: the doc's padding is 6.5% / 7% of the page width,
+     and these percentages are of the narrower content box (86%). */
+  margin: -7.56% -8.14% 1.4em;
+  padding: 7% 8.14% 4.5%;
+  background: var(--navy);
+  color: #fff;
+}
+
+.resume-banner .resume-headline,
+.resume-banner .resume-contact {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.resume-banner h2 {
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+}
+
+/* 6, 7 & 13. Two-column sidebar layouts. */
+.resume-doc.layout-sidebar-left,
+.resume-doc.layout-sidebar-right {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  padding: 0;
+}
+
+.resume-doc.layout-sidebar-right {
+  grid-template-columns: minmax(0, 1fr) 32%;
+}
+
+.layout-sidebar-right .resume-side {
+  order: 2;
+}
+
+.resume-side {
+  padding: 9% 9%;
+}
+
+.resume-main {
+  padding: 6.5% 7%;
+  min-width: 0;
+}
+
+.resume-side > .resume-sec:first-child {
+  margin-top: 0;
+}
+
+.resume-side .resume-plain li + li {
+  margin-top: 0.2em;
+}
+
+.resume-side h2 {
+  letter-spacing: 0.1em;
+}
+
+/* 6. Sidebar: navy column. */
+.resume-sidebar .resume-side {
+  background: var(--navy);
+  color: #fff;
+}
+
+.resume-sidebar .resume-side h2 {
+  border-bottom-color: rgba(255, 255, 255, 0.35);
+}
+
+.resume-sidebar .resume-main h1,
+.resume-sidebar .resume-main h2 {
+  color: var(--navy);
+}
+
+/* 7. Sidebar Right: light grey column on the right. */
+.resume-sidebar-right .resume-side {
+  background: #f1f4f8;
+}
+
+.resume-sidebar-right .resume-main h1 {
+  color: var(--navy);
+}
+
+/* 8. Timeline: entries hang off a vertical line. */
+.resume-timeline h1,
+.resume-timeline h2 {
+  color: var(--navy);
+}
+
+.resume-timeline .resume-entries {
+  padding-left: 1.3em;
+  border-left: 2px solid #c9d1d9;
+}
+
+.resume-timeline .resume-entry {
+  position: relative;
+}
+
+.resume-timeline .resume-entry::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: calc(-1.3em - 0.45em - 1px);
+  width: 0.7em;
+  height: 0.7em;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+/* 9. Coral: warm coral headings. */
+.resume-coral h1 {
+  color: #c2553a;
+}
+
+.resume-coral h2 {
+  color: #c2553a;
+  border-bottom-color: #e9b4a6;
+}
+
+/* 10. Boxed: headings in shaded bars. */
+.resume-boxed .resume-head {
+  padding-bottom: 0.8em;
+  border-bottom: 1px solid #c9d1d9;
+}
+
+.resume-boxed h2 {
+  padding: 0.25em 0.6em;
+  border: 0;
+  background: #eef1f4;
+}
+
+/* 11. Elegant: centred, light capitals, hairlines either side of headings. */
+.resume-elegant .resume-head {
+  text-align: center;
+}
+
+.resume-elegant .resume-contact {
+  justify-content: center;
+}
+
+.resume-elegant h1 {
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.resume-elegant h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  border: 0;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+}
+
+.resume-elegant h2::before,
+.resume-elegant h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #c9d1d9;
+}
+
+/* 12. Bold: big name, thick rules. */
+.resume-bold h1 {
+  font-size: 2.5em;
+  font-weight: 800;
+}
+
+.resume-bold .resume-headline {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
+.resume-bold h2 {
+  border-bottom: 3px solid #1f2328;
+}
+
+/* 13. Forest: deep green sidebar. */
+.resume-forest .resume-side {
+  background: #1f5f3f;
+  color: #fff;
+}
+
+.resume-forest .resume-side h2 {
+  border-bottom-color: rgba(255, 255, 255, 0.35);
+}
+
+.resume-forest .resume-main h1,
+.resume-forest .resume-main h2 {
+  color: #1f5f3f;
+}
+
+/* 14. Split: section titles in a narrow left column. */
+.resume-split .resume-head {
+  padding-bottom: 0.8em;
+  border-bottom: 1px solid #c9d1d9;
+}
+
+.resume-split .resume-sec {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  gap: 1.2em;
+}
+
+.resume-split .resume-sec h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #57606a;
+  letter-spacing: 0.08em;
+}
+
+.resume-split .resume-two-col {
+  display: block;
+}
+
+/* 15. Compact: tighter gaps between sections (line spacing stays 1.5). */
+.resume-compact .resume-head {
+  margin-bottom: 0.8em;
+}
+
+.resume-compact .resume-sec {
+  margin-top: 0.8em;
+}
+
+.resume-compact h2 {
+  margin-bottom: 0.3em;
+}
+
+.resume-compact .resume-entry + .resume-entry {
+  margin-top: 0.5em;
+}
+
+/* ======================================================================
+   Template gallery in the builder sidebar
+   ====================================================================== */
+
+.template-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.template-gallery h2 {
+  margin: 0;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.template-option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 5px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.template-option:hover {
+  border-color: var(--line-strong);
+}
+
+.template-option.selected {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px rgba(29, 53, 87, 0.15);
+}
+
+.template-thumb {
+  display: block;
+  aspect-ratio: 1 / 1.414;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+}
+
+.template-thumb .resume-doc {
+  min-height: 100%;
+}
+
+.template-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.template-name .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--success);
+  stroke-width: 3;
+}
+
+/* ---------- Apply form: choose which CV to send ---------- */
+
+.cv-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cv-choice legend {
+  margin-bottom: 6px;
+}
+
+.cv-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.cv-option.selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.cv-option input {
+  margin-top: 2px;
+  accent-color: var(--brand);
+}
+
+.cv-option > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.cv-option > span span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cv-option a,
+.cv-choice .field-hint a {
+  color: var(--brand);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.cv-link-input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1300px) {
+  .resume-builder {
+    grid-template-columns: 210px minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .view-toggle {
+    display: inline-flex;
+  }
+
+  .resume-builder {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  /* Edit / Preview switch stays reachable while scrolling a long section. */
+  .view-toggle {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    z-index: 15;
+    align-self: center;
+    box-shadow: 0 6px 18px rgba(29, 53, 87, 0.12);
+  }
+
+  .view-toggle button {
+    min-width: 96px;
+    padding-block: 9px;
+  }
+
+  /* Sideways strips scroll by swipe without showing a scrollbar. */
+  .resume-nav,
+  .template-grid {
+    scrollbar-width: none;
+  }
+
+  .resume-nav::-webkit-scrollbar,
+  .template-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .resume-nav {
+    position: relative;
+  }
+
+  /* Steps only matter while editing; templates only while previewing. */
+  .resume-builder.show-edit .template-gallery,
+  .resume-builder.show-preview .resume-nav {
+    display: none;
+  }
+
+  .resume-builder.show-preview .template-gallery {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* Sidebar becomes a strip of steps above the form. */
+  .resume-sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    gap: 12px;
+  }
+
+  .resume-back {
+    display: none;
+  }
+
+  .resume-nav {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .resume-nav-item {
+    flex: none;
+    width: auto;
+    border: 1px solid var(--line);
+    padding: 7px 12px 7px 7px;
+  }
+
+  /* Templates scroll sideways in one row. */
+  .template-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 112px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .resume-builder.show-edit .resume-preview-wrap,
+  .resume-builder.show-preview .resume-editor {
+    display: none;
+  }
+
+  .resume-preview-wrap {
+    position: static;
+    max-height: none;
+    padding: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .form-grid.three {
+    grid-template-columns: 1fr;
+  }
+
+  .resume-section.panel {
+    padding: 18px 16px;
+  }
+
+  .resume-section h2 {
+    margin-bottom: 14px;
+    font-size: 21px;
+  }
+
+  .entry-card {
+    padding: 44px 12px 12px;
+  }
+
+  /* Previous / Next stack full-width so long section names fit. */
+  .resume-step-nav {
+    flex-direction: column-reverse;
+  }
+
+  .resume-step-nav .button {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .resume-step-nav > span:empty {
+    display: none;
+  }
+
+  .resume-preview-wrap {
+    padding: 8px;
+  }
+
+  .template-grid {
+    grid-auto-columns: 96px;
+  }
+}
+
+/* ---------- Print / Save as PDF ---------- */
+
+.print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  /* Only the resume copy that the builder places directly in <body>. */
+  body > *:not(.print-root) {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block;
+  }
+
+  .print-root .resume-doc {
+    font-size: 12pt;
+    padding: 16mm 17mm;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Sidebar templates: the columns carry their own padding; fill the page so the
+     coloured column reaches the bottom. */
+  .print-root .resume-doc.layout-sidebar-left,
+  .print-root .resume-doc.layout-sidebar-right {
+    min-height: 297mm;
+    padding: 0;
+  }
+
+  .print-root .resume-banner .resume-head {
+    margin: -16mm -17mm 1.4em;
+    padding: 14mm 17mm 8mm;
+  }
+
+  .resume-entry,
+  .resume-references div {
+    break-inside: avoid;
+  }
+
+  .resume-doc h2 {
+    break-after: avoid;
+  }
+}
