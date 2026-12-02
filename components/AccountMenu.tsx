@@ -107,13 +107,6 @@ export function AccountMenu() {
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
           >
-            <div className="account-dropdown-head">
-              <Avatar name={user.full_name} size={40} />
-              <div>
-                <strong>{user.full_name}</strong>
-                <span>{user.email}</span>
-              </div>
-            </div>
             <div className="account-dropdown-items">
               {items.map((item) => (
                 <Link key={item.href} href={item.href} role="menuitem" onClick={close}>
